@@ -1,0 +1,961 @@
+/* Order forensics (UI_DESIGN_SPEC.md §11.6). Colour is reserved for meaning: evidence basis,
+   side, cancel/warn. Tokens only; layout comes from the workspace SplitPanes. */
+
+/* Tones: one custom property so SVG glyphs, swatches and chart marks share the mapping. */
+.fx-tone-fg { --tone: var(--fg-0); }
+.fx-tone-muted { --tone: var(--fg-2); }
+.fx-tone-modeled { --tone: var(--modeled); }
+.fx-tone-observed { --tone: var(--observed); }
+.fx-tone-warn { --tone: var(--warn); }
+.fx-tone-error { --tone: var(--error); }
+.fx-tone-buy { --tone: var(--bid); }
+.fx-tone-sell { --tone: var(--ask); }
+
+/* ---- Legend (shared with the comparison and grid views) ---- */
+
+.ev-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-1);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.ev-legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+}
+
+.ev-legend-title {
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+
+.ev-legend-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: 0;
+}
+
+/* ---- Order context pane ---- */
+
+.fx-context-body {
+  gap: var(--sp-2);
+}
+
+.fx-context-body p {
+  margin: 0;
+}
+
+.fx-order-line {
+  align-items: baseline;
+}
+
+.fx-order-size {
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+}
+
+.fx-question {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+  font-weight: 600;
+  color: var(--fg-0);
+}
+
+.fx-headline {
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+}
+
+.fx-subhead {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+
+.fx-toggle {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+
+.fx-toggle button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--bg-3);
+  color: var(--fg-0);
+}
+
+/* ---- Two-clock timeline ---- */
+
+.fx-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.fx-timeline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.fx-timeline-zoom {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+
+.fx-timeline-stage {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-0);
+}
+
+.fx-timeline-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.fx-timeline-canvas {
+  display: block;
+  width: 100%;
+  height: 220px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.fx-timeline-canvas:active {
+  cursor: grabbing;
+}
+
+.fx-timeline-canvas.is-hit {
+  cursor: pointer;
+}
+
+.fx-tooltip {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: min(420px, 80vw);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  pointer-events: none;
+}
+
+.fx-tooltip-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.fx-tooltip-title {
+  margin: var(--sp-1) 0 0;
+  font-weight: 600;
+}
+
+.fx-fields {
+  display: grid;
+  gap: 2px;
+  margin: var(--sp-2) 0 0;
+}
+
+.fx-field {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr;
+  gap: var(--sp-3);
+}
+
+.fx-field dt {
+  color: var(--fg-1);
+}
+
+.fx-field dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.fx-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.fx-glyph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  color: var(--fg-2);
+}
+
+.fx-glyph-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.fx-glyph-svg {
+  flex: none;
+}
+
+.fx-glyph {
+  fill: var(--tone);
+  stroke: var(--tone);
+  stroke-width: 1.5;
+}
+
+.fx-glyph.is-hollow {
+  fill: none;
+}
+
+.fx-clock-tag {
+  display: inline-block;
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--lh-2xs);
+  text-transform: uppercase;
+  color: var(--fg-0);
+}
+
+/* The two clock domains differ by fill, not hue, so they never collide with a basis colour. */
+.fx-clock-tag[data-clock="exchange"] {
+  background: var(--bg-2);
+  border-style: solid;
+}
+
+.fx-clock-tag[data-clock="local"] {
+  background: transparent;
+  border-style: dashed;
+}
+
+.fx-kvs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-3);
+}
+
+.fx-kv {
+  overflow-wrap: anywhere;
+}
+
+/* ---- Queue trajectory ---- */
+
+/* The chart takes the height its panel leaves (QueueChart MIN_HEIGHT at least); the SVG is placed
+   absolutely so its own height never feeds back into the plot box. Narrow panes scroll sideways. */
+.fx-queue {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fx-queue-plot {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 200px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.fx-queue-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.fx-q-grid {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.fx-q-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.fx-q-label {
+  fill: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.fx-q-zero {
+  stroke: var(--fg-1);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+  shape-rendering: crispEdges;
+}
+
+.fx-q-zero-label {
+  fill: var(--fg-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.fx-q-line {
+  fill: none;
+  stroke: var(--modeled);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.fx-q-point {
+  fill: var(--modeled);
+  stroke: transparent;
+  stroke-width: 10;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.fx-q-point.is-cited {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.fx-q-point.is-selected {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+.fx-q-trade {
+  fill: var(--observed);
+  cursor: pointer;
+}
+
+.fx-q-trade.is-marked {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.fx-q-guide {
+  stroke: var(--accent);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+.fx-q-fill {
+  cursor: pointer;
+}
+
+.fx-q-fill-dot {
+  fill: var(--tone);
+}
+
+.fx-q-fill-ring {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.5;
+}
+
+.fx-q-fill.is-cited .fx-q-fill-ring,
+.fx-q-fill.is-selected .fx-q-fill-ring {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.fx-queue-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-5);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.fx-queue-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.fx-swatch {
+  display: inline-block;
+  flex: none;
+}
+
+.fx-swatch-line {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--modeled);
+}
+
+.fx-swatch-bar {
+  width: 4px;
+  height: 12px;
+  background: var(--observed);
+}
+
+.fx-swatch-fill {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--tone);
+  border-radius: 50%;
+  background: var(--tone);
+  background-clip: content-box;
+  padding: 2px;
+}
+
+/* ---- Bottom evidence tabs ---- */
+
+.fx-tabs {
+  height: 100%;
+}
+
+/* The tab strip scrolls horizontally, so as a flex child it would otherwise shrink to nothing. */
+.fx-tabs > .tablist {
+  flex: none;
+}
+
+/* Docked charts pane: timeline above queue when tall enough, else one chart per tab, each panel
+   filling the tab so the queue plot takes the height left after its legend. */
+.fx-charts {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.fx-charts > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fx-chart-tabs > .tabpanel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fx-tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  height: 100%;
+  min-height: 0;
+}
+
+.fx-tab-body > .note {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3) 0;
+}
+
+.fx-events-bar {
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3) 0;
+}
+
+.fx-tab-body .dt-table tr.is-cited > :first-child {
+  border-left: 2px solid var(--accent);
+}
+
+/* ---- Explanation ---- */
+
+.fx-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx-step {
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--border);
+  border-radius: var(--radius-1);
+  background: var(--bg-2);
+}
+
+.fx-step.is-citing {
+  border-left-color: var(--accent);
+}
+
+.fx-step.is-active {
+  border-color: var(--accent);
+  background: var(--bg-selected);
+}
+
+.fx-step-main {
+  display: grid;
+  grid-template-columns: 20px max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--sp-2);
+  width: 100%;
+  height: auto;
+  white-space: normal;
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: var(--fg-0);
+  font: inherit;
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fx-step-no {
+  color: var(--fg-2);
+}
+
+.fx-step-cites {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-3) var(--sp-2) var(--sp-8);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.fx-chip {
+  height: auto;
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-1);
+  background: var(--bg-1);
+  color: var(--fg-0);
+  font-size: var(--text-2xs);
+  line-height: var(--lh-2xs);
+  cursor: pointer;
+}
+
+.fx-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.fx-chip.is-selected,
+.fx-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fx-caveats {
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--unobservable);
+  background: var(--bg-2);
+}
+
+.fx-caveats h3 {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+
+.fx-caveats ul {
+  margin: 0;
+  padding-left: var(--sp-4);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+}
+
+.fx-caveats p {
+  margin: 0;
+}
+
+/* ---- Small key/value tables ---- */
+
+.fx-caption {
+  caption-side: top;
+  padding: 0 0 var(--sp-2);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  text-align: left;
+  color: var(--fg-2);
+}
+
+.fx-context p {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--text-sm);
+}
+
+.fx-context th,
+.fx-latency tbody th {
+  font-weight: 400;
+  text-align: left;
+  color: var(--fg-1);
+}
+
+/* ----- lifecycle sequence -------------------------------------------------------------------- */
+
+.fx-life {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx-life-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0 var(--sp-3);
+}
+
+/* The rail joining steps; exchange-clock steps sit on a solid rail, local ones on a dashed one. */
+.fx-life-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 36px;
+  bottom: 0;
+  left: 13px;
+  border-left: 2px solid var(--border);
+}
+
+.fx-life-step[data-clock="local"]:not(:last-child)::before {
+  border-left-style: dashed;
+}
+
+.fx-life-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.fx-life-step.is-selected .fx-life-n {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.fx-life-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.fx-life-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.fx-life-stage {
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fx-life-title {
+  align-self: flex-start;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  color: var(--fg-0);
+  font-size: var(--text-sm);
+  text-align: left;
+  white-space: normal;
+}
+
+.fx-life-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-3);
+}
+
+.fx-life-time {
+  font-size: var(--text-xs);
+}
+
+.fx-life-raw > summary {
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.fx-life-kv {
+  margin: var(--sp-1) 0 var(--sp-2);
+  padding: var(--sp-2);
+  border-left: 2px solid var(--border);
+  background: var(--bg-0);
+}
+
+@media (max-width: 599px) {
+  .fx-life-title {
+    min-height: var(--h-touch);
+  }
+
+  .fx-life-raw > summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--h-touch);
+  }
+}
+
+/* ---- Evidence ledger: what the simulator knows vs. estimates ---- */
+
+/* Container query so the row collapses to a stack whenever its pane is narrow, not only on phones. */
+.fx-ledger {
+  container: fx-ledger / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.fx-ledger > .note {
+  margin: 0;
+}
+
+.fx-ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The evidence class is carried by the badge text and by the left rule's style, never by hue alone:
+   observed solid, modeled dashed, derived double, unobservable dotted (as the badges). */
+.fx-ledger-row {
+  border-left: 2px solid var(--observed);
+  background: var(--bg-0);
+  border-radius: 0 var(--radius-1) var(--radius-1) 0;
+}
+
+.fx-ledger-row[data-basis="modeled"] {
+  border-left: 2px dashed var(--modeled);
+}
+
+.fx-ledger-row[data-basis="derived"] {
+  border-left: 4px double var(--derived);
+}
+
+.fx-ledger-row[data-basis="unobservable"] {
+  border-left: 2px dotted var(--unobservable);
+}
+
+.fx-ledger-row > details > summary {
+  display: grid;
+  grid-template-columns: 12px 10.5rem 12.5rem minmax(0, 1fr) minmax(0, 15rem);
+  align-items: baseline;
+  gap: 2px var(--sp-3);
+  margin: 0;
+  padding: 6px var(--sp-3);
+  color: var(--fg-0);
+  list-style: none;
+}
+
+.fx-ledger-hint {
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+}
+
+.fx-ledger-row > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fx-ledger-chev {
+  color: var(--fg-2);
+  font-weight: 600;
+  transition: color var(--dur-fast);
+}
+
+.fx-ledger-row > details[open] .fx-ledger-chev {
+  display: inline-block;
+  transform: rotate(90deg);
+}
+
+.fx-ledger-class {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1);
+}
+
+.fx-ledger-ev {
+  color: var(--fg-1);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+.fx-ledger-title {
+  font-weight: 600;
+}
+
+.fx-ledger-summary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-ledger-rests {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+}
+
+.fx-ledger-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3) var(--sp-3) calc(12px + 2 * var(--sp-3));
+}
+
+.fx-ledger-body p {
+  margin: 0;
+}
+
+.fx-ledger-facts {
+  display: grid;
+  grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr);
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+}
+
+.fx-ledger-facts > dt {
+  color: var(--fg-1);
+}
+
+.fx-ledger-facts > dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.fx-ledger-note {
+  display: block;
+  color: var(--fg-2);
+}
+
+.fx-ledger-assume {
+  color: var(--fg-1);
+}
+
+.fx-ledger-assume-tag {
+  margin-right: var(--sp-1);
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+.fx-ledger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.fx-ledger-seqs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.fx-ledger-seqs .btn-link[aria-pressed="true"] {
+  color: var(--fg-0);
+  text-decoration: underline;
+}
+
+/* Medium panes (1024 px screens): the assumption moves under the value so the value stays on one line. */
+@container fx-ledger (max-width: 1099px) {
+  .fx-ledger-row > details > summary {
+    grid-template-columns: 12px 10.5rem 12rem minmax(0, 1fr);
+  }
+
+  .fx-ledger-rests {
+    grid-column: 4;
+    grid-row: 2;
+  }
+}
+
+/* Narrow panes and phones: badge and title on one line, then the value, then the assumption. */
+@container fx-ledger (max-width: 760px) {
+  .fx-ledger-row > details > summary {
+    grid-template-columns: 12px max-content minmax(0, 1fr);
+    gap: 2px var(--sp-2);
+  }
+
+  .fx-ledger-summary,
+  .fx-ledger-rests {
+    grid-column: 2 / -1;
+    grid-row: auto;
+  }
+
+  .fx-ledger-body {
+    padding-left: calc(12px + var(--sp-2) + var(--sp-3));
+  }
+
+  .fx-ledger-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fx-ledger-facts > dd {
+    margin-bottom: var(--sp-1);
+  }
+}
+
+@media (max-width: 599px), (pointer: coarse) {
+  .fx-ledger-seqs .btn-link {
+    min-height: var(--h-touch);
+    min-width: var(--h-touch);
+  }
+}

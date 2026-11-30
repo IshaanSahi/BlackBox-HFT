@@ -1,0 +1,322 @@
+/* Experiment Comparison -> Sweep (UI_DESIGN_SPEC.md §11.8). The matrix colour ramp is a data
+   encoding defined in gridModel.ts; it encodes sign or magnitude only, is deliberately not the
+   side colours and does not mean good or bad. Every cell also prints its value. */
+
+.grd-toolbar-field {
+  flex-wrap: nowrap;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.grd-toolbar-field > select {
+  width: 360px;
+  min-width: 0;
+  max-width: 40vw;
+  font-family: var(--font-mono);
+}
+
+/* ---- Definition ---- */
+
+.grd-form {
+  gap: var(--sp-2);
+}
+
+.grd-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.grd-fieldset select {
+  font-family: var(--font-mono);
+}
+
+.grd-subhead {
+  margin: var(--sp-2) 0 0;
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.grd-help {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.grd-queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.grd-queue-row {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--h-row);
+  font-size: var(--text-sm);
+}
+
+.grd-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+}
+
+.grd-exponent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.grd-exponent input {
+  width: 128px;
+}
+
+.grd-converted {
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.grd-converted ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-4);
+  margin: var(--sp-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grd-submit {
+  gap: var(--sp-2);
+}
+
+.grd-count {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.grd-count.is-over {
+  color: var(--error);
+}
+
+.grd-problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--error);
+  font-size: var(--text-sm);
+}
+
+.grd-problems li::before {
+  content: "ERROR\00a0";
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.grd-problem {
+  margin: 0;
+  color: var(--error);
+  font-size: var(--text-sm);
+}
+
+/* ---- Result ---- */
+
+.grd-metric {
+  flex-wrap: nowrap;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+}
+
+.grd-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.grd-heat {
+  border-collapse: separate;
+  border-spacing: 1px;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.grd-caption {
+  caption-side: top;
+  padding: 0 0 var(--sp-1);
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.grd-heat th {
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--bg-1);
+  color: var(--fg-0);
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.grd-heat thead th {
+  text-align: center;
+}
+
+.grd-heat th.grd-corner {
+  max-width: 220px;
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  text-align: left;
+  white-space: normal;
+}
+
+.grd-cell {
+  min-width: 112px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  text-align: right;
+  vertical-align: top;
+}
+
+.grd-cell > span,
+.grd-cell > a {
+  display: block;
+}
+
+.grd-cell-value {
+  color: var(--fg-0);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: var(--lh-md);
+}
+
+a.grd-cell-value:hover {
+  text-decoration: underline;
+}
+
+.grd-cell-run {
+  color: var(--fg-1);
+  font-size: var(--text-2xs);
+  line-height: var(--lh-2xs);
+}
+
+.grd-cell-state {
+  color: var(--error);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.grd-cell-error {
+  max-width: 200px;
+  margin-left: auto;
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Missing cells carry a hatch (a data encoding of absence) instead of a scale colour, plus the
+   printed MISSING label, so they can never be read as a value. */
+.grd-missing,
+.grd-swatch-missing {
+  background: repeating-linear-gradient(135deg, var(--bg-0) 0 4px, var(--bg-2) 4px 8px);
+  border: 1px dashed var(--error);
+}
+
+.grd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2) var(--sp-6);
+  font-size: var(--text-sm);
+}
+
+.grd-stops {
+  display: flex;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grd-stops li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 32px;
+  font-size: var(--text-2xs);
+  line-height: var(--lh-2xs);
+}
+
+.grd-stops li > .mono {
+  min-height: 14px;
+  white-space: nowrap;
+}
+
+.grd-swatch {
+  display: inline-block;
+  width: 32px;
+  height: 12px;
+  border: 1px solid var(--border);
+}
+
+.grd-legend-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--fg-2);
+}
+
+.grd-legend-note .grd-swatch {
+  width: 16px;
+}
+
+/* ---- Report ---- */
+
+.grd-caveats {
+  margin: 0;
+  padding-left: var(--sp-4);
+  color: var(--fg-1);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.grd-caveats li + li {
+  margin-top: var(--sp-1);
+}
+
+.grd-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.grd-report-table th,
+.grd-report-table td {
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.grd-report-table .num {
+  text-align: right;
+}
+
+.grd-report-table tr.is-selected {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}

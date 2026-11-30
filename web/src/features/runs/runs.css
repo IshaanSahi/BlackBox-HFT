@@ -1,0 +1,117 @@
+/* Execution Forensics: run list and run overview (UI_DESIGN_SPEC.md §11.6). Tokens only. */
+
+.runs-pick {
+  gap: var(--sp-1);
+  min-width: 24px;
+}
+
+/* The run's label, settings and id share the first toolbar row with the actions, ellipsized
+   (full text in their titles), instead of taking a row of their own. */
+.run-context {
+  display: inline-flex;
+  flex: 1 1 320px;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.run-context-label {
+  min-width: 0;
+  max-width: 32ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-1);
+}
+
+/* KPI strip above the blotter/details split; the split takes the rest of the body. Below 960 px
+   the strip is the first block of the stacked flow instead. Its nine figures wrap into rows. */
+.run-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.run-kpis {
+  flex: none;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  /* Top room for the 44 px touch frame of a first-row glossary term (the stacked pane clips). */
+  padding: var(--sp-3) var(--sp-2) var(--sp-1);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-1);
+}
+
+.run-kpis .stat {
+  gap: 2px;
+  padding: var(--sp-1) var(--sp-2);
+}
+
+.run-split {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.run-split > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The pager wraps to two rows on a phone; the scrolling rows shrink, never the pager. */
+.run-split .dt-footer {
+  flex: none;
+}
+
+.run-subhead {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+
+.run-engine-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Inspector metadata: a full digest and its copy button. */
+.runs-copy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.run-context-meta {
+  min-width: 0;
+  max-width: 48ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones: still one line, the settings ellipsized before the label (both carry the full text in
+   their titles), so the toolbar does not gain rows when the run arrives (layout shift 0.03). */
+@media (max-width: 767px) {
+  .run-context {
+    flex-basis: 200px;
+    overflow: hidden;
+  }
+
+  .run-context-label {
+    flex: 0 1 auto;
+  }
+
+  .run-context-meta {
+    flex: 0 100 auto;
+    max-width: 100%;
+  }
+
+  .run-context > :last-child {
+    flex: none;
+  }
+}

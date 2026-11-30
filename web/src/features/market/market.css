@@ -1,0 +1,718 @@
+/* Market Data Workbench (features/market). Composes the shared tokens and components; defines
+   only this workspace's layout and its SVG chart strokes. */
+
+.mk-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+.mk-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  padding: var(--sp-3) var(--sp-5) var(--sp-2);
+  min-width: 0;
+}
+
+.mk-title {
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+}
+
+.mk-title-sub {
+  color: var(--fg-1);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Its own row and one line at every width (full text in the title): when the summary arrives it
+   neither joins the title's row nor wraps, so the tabs below keep their place (layout shift). */
+.mk-meta {
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-1);
+}
+
+.mk-meta .mk-class > .badge {
+  white-space: nowrap;
+}
+
+/* The data-class badge is a phrase; let it wrap instead of overflowing a narrow column. */
+.mk-class > .badge {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* The step tabs fill the rest of the body; each step lays out inside the panel. */
+.mk-tabs {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mk-tabs > .tablist {
+  padding: 0 var(--sp-3);
+}
+
+.mk-tabs > .tabpanel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mk-tabs > .tabpanel > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mk-tabs > .tabpanel > .spinner,
+.mk-tabs > .tabpanel > .error-box {
+  flex: none;
+  margin: var(--sp-4);
+}
+
+.mk-scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.mk-stack,
+.mk-index {
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.mk-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-left: var(--sp-5);
+  overflow-wrap: anywhere;
+}
+
+/* ----- validation ------------------------------------------------------------------------ */
+
+.mk-checks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border-subtle);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mk-check:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ----- toolbar navigator ----------------------------------------------------------------- */
+
+.mk-inline-form {
+  gap: var(--sp-2);
+}
+
+.mk-index-input {
+  width: 9ch;
+  font-family: var(--font-mono);
+}
+
+.mk-nav-note {
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+}
+
+.mk-nav-note:empty {
+  display: none;
+}
+
+/* ----- order book step: one event before -> after -------------------------------------------- */
+
+/* The step scrolls as one document at every width: head, ladder + side column, expert view. */
+.mk-cmp {
+  height: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.mk-cmp > .spinner,
+.mk-cmp > .error-box {
+  margin: var(--sp-4) var(--sp-5);
+}
+
+.mk-cmp-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mk-cmp-basis,
+.mk-examples-rule,
+.mk-ladder-note {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.mk-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--text-xs);
+}
+
+.mk-examples-label {
+  color: var(--fg-2);
+  text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+}
+
+.mk-examples ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-examples a {
+  color: var(--fg-1);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.mk-examples a:hover {
+  color: var(--fg-0);
+  border-bottom-color: var(--border-strong);
+}
+
+.mk-examples a[aria-current='true'] {
+  color: var(--fg-0);
+  border-bottom-color: var(--accent);
+}
+
+.mk-examples-idx {
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+}
+
+.mk-examples-rule {
+  flex: 1 0 100%;
+}
+
+.mk-examples-rule > summary {
+  color: var(--fg-1);
+  cursor: pointer;
+}
+
+.mk-examples-select select {
+  max-width: calc(100vw - 120px);
+}
+
+.mk-cmp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+  align-items: start;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5) var(--sp-4);
+}
+
+.mk-cmp-main,
+.mk-cmp-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.mk-cmp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.mk-cmp-levels {
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+}
+
+.mk-side-h {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--lh-sm);
+}
+
+.mk-side-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-1);
+  background: var(--bg-1);
+}
+
+.mk-obs-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.mk-obs-list dt {
+  margin-top: var(--sp-1);
+  color: var(--fg-2);
+  text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+}
+
+.mk-obs-list dt:first-child {
+  margin-top: 0;
+}
+
+.mk-obs-list dd {
+  margin: 0;
+  color: var(--fg-0);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Depth ladder: price, L2 totals before/after, change, then the two FIFO queue bars. */
+.mk-ladder {
+  table-layout: fixed;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-ladder td,
+.mk-ladder th {
+  height: var(--h-row-compact);
+  padding-block: 2px;
+}
+
+.mk-col-price {
+  width: 84px;
+}
+
+.mk-col-l2 {
+  width: 92px;
+}
+
+.mk-col-delta {
+  width: 64px;
+}
+
+.mk-oc {
+  display: inline-block;
+  min-width: 2.5ch;
+  margin-left: var(--sp-1);
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+  text-align: right;
+}
+
+.mk-delta {
+  color: var(--fg-1);
+}
+
+.mk-ladder-hit > * {
+  background: var(--bg-2);
+}
+
+.mk-ladder-hit > :first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.mk-ladder-gap > td {
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+
+.mk-legend {
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+}
+
+.mk-key {
+  display: inline-block;
+  width: 10px;
+  height: 7px;
+  margin-left: var(--sp-1);
+  vertical-align: middle;
+}
+
+.mk-queue-cell {
+  padding-inline: var(--sp-2);
+}
+
+.mk-bar {
+  display: flex;
+  height: 7px;
+  margin: 1px 0;
+  overflow: hidden;
+}
+
+.mk-bar-unknown {
+  height: 0;
+  margin: 4px 0;
+  border-top: 1px dashed var(--border);
+}
+
+.mk-seg {
+  flex: none;
+  height: 100%;
+  box-shadow: inset -1px 0 0 var(--bg-1);
+}
+
+.mk-r-bid .mk-seg {
+  background: var(--bid-bar);
+}
+
+.mk-r-ask .mk-seg {
+  background: var(--ask-bar);
+}
+
+.mk-bar-before {
+  opacity: 0.6;
+}
+
+.mk-r-bid .mk-seg-sel,
+.mk-r-ask .mk-seg-sel,
+.mk-key-sel {
+  background: var(--accent);
+}
+
+.mk-r-bid .mk-seg-new,
+.mk-r-ask .mk-seg-new,
+.mk-key-new {
+  background: var(--fg-0);
+}
+
+/* The event's orders stay visible even when small against the common scale. */
+.mk-seg-sel,
+.mk-seg-new {
+  min-width: 3px;
+}
+
+/* Orders beyond the listed ones: a hatched tail, never drawn as known orders. */
+.mk-r-bid .mk-seg-rest,
+.mk-r-ask .mk-seg-rest {
+  background: repeating-linear-gradient(135deg, var(--border-strong) 0 2px, transparent 2px 4px);
+}
+
+/* Synchronized FIFO queue of a changed level. */
+.mk-queue-wrap {
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.mk-queue {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-queue td,
+.mk-queue th {
+  height: var(--h-row-compact);
+  padding-block: 2px;
+}
+
+.mk-queue-gap > td {
+  color: var(--fg-2);
+  text-align: center;
+}
+
+.mk-queue-moved > * {
+  color: var(--fg-0);
+}
+
+.mk-change {
+  white-space: nowrap;
+}
+
+.mk-change-removed {
+  color: var(--error);
+}
+
+.mk-change-added {
+  color: var(--ok);
+}
+
+.mk-change-reduced {
+  color: var(--warn);
+}
+
+.mk-change-advanced {
+  color: var(--accent);
+}
+
+.mk-st {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.mk-st > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-2);
+  padding: 1px var(--sp-1);
+}
+
+.mk-st > li[aria-current='true'] {
+  background: var(--bg-selected);
+}
+
+.mk-st-change {
+  font-family: var(--font-mono);
+}
+
+.mk-expert {
+  margin: 0 var(--sp-5) var(--sp-5);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mk-expert > summary {
+  color: var(--fg-1);
+  cursor: pointer;
+}
+
+.mk-raw {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+}
+
+.mk-raw-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--sp-3);
+}
+
+.mk-touch {
+  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+}
+
+.mk-event-facts {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mk-level-row > th {
+  background: var(--bg-2);
+  color: var(--fg-0);
+  font-weight: 500;
+  white-space: normal;
+}
+
+.mk-hl > td,
+.mk-hl > th {
+  background: var(--bg-selected);
+}
+
+.mk-hl > :first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.mk-spread-row > td {
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* ----- timeline -------------------------------------------------------------------------- */
+
+.mk-events-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.mk-filters {
+  flex: none;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mk-filters select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.mk-events-table {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mk-events-table > .spinner,
+.mk-events-table > .error-box {
+  margin: var(--sp-3);
+}
+
+.mk-pager {
+  gap: var(--sp-2);
+}
+
+/* ----- charts ---------------------------------------------------------------------------- */
+
+.mk-chart {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mk-chart svg {
+  display: block;
+  cursor: crosshair;
+}
+
+.mk-grid {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.mk-zero {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.mk-guide {
+  stroke: var(--fg-0);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.mk-axis-label {
+  fill: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.mk-chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+}
+
+.mk-chart-key > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.mk-key-line {
+  display: inline-block;
+  width: 18px;
+  border-top-width: 2px;
+}
+
+.mk-def {
+  display: contents;
+}
+
+@media (max-width: 959px) {
+  .mk-touch {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .mk-cmp-grid,
+  .mk-raw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .mk-head,
+  .mk-stack,
+  .mk-index,
+  .mk-cmp-head,
+  .mk-cmp-grid {
+    padding-inline: var(--sp-3);
+  }
+
+  .mk-expert {
+    margin-inline: var(--sp-3);
+  }
+
+  .mk-goto-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .mk-meta-extra {
+    display: none;
+  }
+
+  .mk-col-price {
+    width: 62px;
+  }
+
+  .mk-col-l2 {
+    width: 58px;
+  }
+
+  .mk-col-delta {
+    width: 46px;
+  }
+
+  .mk-ladder td,
+  .mk-ladder th {
+    padding-inline: 4px;
+    font-size: var(--text-xs);
+  }
+
+  .mk-oc {
+    display: none;
+  }
+}

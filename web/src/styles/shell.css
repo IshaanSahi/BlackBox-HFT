@@ -1,0 +1,1582 @@
+/*
+ * Workstation shell (UI_DESIGN_SPEC.md §5) and shared components (§6): top bar, rail, workspace
+ * toolbar and body, split panes, panels, data table, tabs, tooltip, dialogs, status bar.
+ * The shell is 100vh with no page scroll; panels scroll internally.
+ */
+
+.shell {
+  /* Contains absolutely positioned descendants (visually hidden labels) so they never widen the page. */
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--w-rail) minmax(0, 1fr);
+  grid-template-rows: var(--h-topbar) minmax(0, 1fr) var(--h-statusbar);
+  grid-template-areas:
+    'top top'
+    'rail area'
+    'status status';
+  height: 100vh;
+  overflow: hidden;
+}
+
+.shell-rail-open {
+  grid-template-columns: var(--w-rail-open) minmax(0, 1fr);
+}
+
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: var(--sp-2);
+  z-index: 100;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--bg-2);
+  border: 1px solid var(--accent);
+}
+
+.skip-link:focus {
+  top: var(--sp-1);
+}
+
+/* ----- top bar --------------------------------------------------------------------------- */
+
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: 0 var(--sp-4);
+  background: var(--bg-1);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-right: var(--sp-2);
+  color: var(--fg-0);
+  font-size: var(--text-md);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+/* A quiet outline mark with one accent inset. */
+.brand-mark {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+}
+
+.brand-mark::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+.switcher {
+  position: relative;
+}
+
+.switcher-button {
+  gap: var(--sp-1);
+  border-color: transparent;
+  background: transparent;
+  color: var(--fg-1);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  left: 0;
+  z-index: 50;
+  min-width: 280px;
+  margin: 0;
+  padding: var(--sp-1) 0;
+  list-style: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-float);
+}
+
+.menu-item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: var(--sp-2);
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--bg-3);
+}
+
+.menu-item {
+  border-left: 2px solid transparent;
+}
+
+.menu-item[aria-current='page'] {
+  border-left-color: var(--accent);
+}
+
+.menu-mnemonic {
+  color: var(--fg-2);
+}
+
+.crumbs ol {
+  display: flex;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-right: var(--sp-1);
+  color: var(--fg-2);
+}
+
+.crumbs a {
+  color: var(--fg-1);
+}
+
+.palette-trigger {
+  gap: var(--sp-2);
+  min-width: 260px;
+  justify-content: flex-start;
+  border-color: var(--border-subtle);
+  background: var(--bg-0);
+  color: var(--fg-2);
+}
+
+.palette-trigger > kbd {
+  margin-left: auto;
+}
+
+/* ----- rail ------------------------------------------------------------------------------ */
+
+.rail {
+  grid-area: rail;
+  overflow-y: auto;
+  padding: var(--sp-2);
+  background: var(--bg-1);
+}
+
+.rail ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-1) 0;
+  list-style: none;
+}
+
+.rail-section + .rail-section {
+  margin-top: var(--sp-4);
+}
+
+.rail-section-name {
+  margin: var(--sp-3) var(--sp-3) var(--sp-1);
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: var(--lh-2xs);
+  text-transform: uppercase;
+}
+
+.rail-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  border-radius: var(--radius-1);
+  color: var(--fg-1);
+}
+
+.rail-item:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
+  text-decoration: none;
+}
+
+.rail-item.active {
+  color: var(--accent);
+  background: var(--bg-selected);
+}
+
+.rail-item.active::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 2px;
+  border-radius: var(--radius-1);
+  background: var(--accent);
+}
+
+.rail-mnemonic {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--lh-2xs);
+}
+
+.rail-open .rail-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--h-touch);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--text-sm);
+}
+
+.rail-open .rail-mnemonic {
+  display: none;
+}
+
+.rail-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----- workspace area -------------------------------------------------------------------- */
+
+.shell-area {
+  grid-area: area;
+  min-width: 0;
+  min-height: 0;
+}
+
+.shell-main {
+  height: 100%;
+  min-width: 0;
+  outline: none;
+}
+
+.ws {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.toolbar-hint {
+  display: none;
+}
+
+/* Shown while a roving toolbar member has keyboard focus (not for text fields or selects). */
+.toolbar:has(button:focus-visible, a:focus-visible, summary:focus-visible) > .toolbar-hint {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: var(--sp-4);
+  z-index: 70;
+  display: block;
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-1);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toolbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.ws-toolbar {
+  flex: none;
+  min-height: var(--h-toolbar);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--bg-0);
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--sp-1);
+  background: var(--border-subtle);
+}
+
+.toolbar-label {
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+}
+
+.ws-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ws-body-scroll {
+  overflow: auto;
+}
+
+.ws-body-scroll > .col,
+.ws-stack {
+  padding: var(--sp-5);
+}
+
+/* ----- split panes (§6.7) ---------------------------------------------------------------- */
+
+.split {
+  height: 100%;
+}
+
+.split-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.split-separator {
+  position: relative;
+  flex-basis: 1px;
+  min-width: 1px;
+  min-height: 1px;
+  background: var(--border-subtle);
+  outline: none;
+}
+
+/* 8 px invisible hit area around the 1 px line (§6.7). */
+.split-separator::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+
+.split-separator[aria-orientation='horizontal']::after {
+  inset: -4px 0;
+}
+
+.split-separator[data-separator='hover'],
+.split-separator[data-separator='active'] {
+  background: var(--border-strong);
+}
+
+.split-separator:focus-visible {
+  background: var(--border-strong);
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+/* ----- panels (§6.3) --------------------------------------------------------------------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2);
+  overflow: hidden;
+}
+
+.split-pane > .panel,
+.panel-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.panel-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--h-panel-head);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--bg-1);
+}
+
+.panel-title {
+  margin: 0;
+  color: var(--fg-0);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--lh-sm);
+  letter-spacing: -0.01em;
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.panel-caption {
+  max-width: 100ch;
+  padding: 0 var(--sp-4) var(--sp-3);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-4);
+}
+
+.panel-fill > .panel-body,
+.split-pane > .panel > .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.panel-body-flush {
+  gap: 0;
+  padding: 0;
+}
+
+/* ----- data table (§6.1) ----------------------------------------------------------------- */
+
+.dt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dt-fill {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.dt-scroll {
+  min-height: 0;
+  overflow: auto;
+}
+
+.dt-fill > .dt-scroll {
+  flex: 1 1 auto;
+}
+
+.dt-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.dt-table th,
+.dt-table td {
+  height: var(--h-row);
+  padding: 0 var(--sp-4);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 480px;
+}
+
+.dt-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom-color: var(--border);
+  background: var(--bg-1);
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.dt-table thead th.num {
+  text-align: right;
+}
+
+.dt-table tbody th {
+  color: var(--fg-0);
+  font-weight: 400;
+}
+
+.dt-table td.num,
+.dt-table tbody th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Column labels are prose even over numeric columns. */
+.dt-table thead th.num {
+  font-family: var(--font-sans);
+}
+
+.dt-table td.wrap {
+  white-space: normal;
+}
+
+/* Long text in a fixed-width column: one line, ellipsis, full text in the cell's title. */
+.dt-table td.cell-ellipsis {
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-sort {
+  min-height: 0;
+  height: var(--h-row);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+/* Phones: header sort buttons are 40 px touch targets. */
+@media (max-width: 599px) {
+  .dt-sort {
+    height: auto;
+    min-height: var(--h-touch);
+  }
+}
+
+.dt-sort:hover {
+  color: var(--fg-0);
+}
+
+.dt-table tbody tr {
+  outline: none;
+}
+
+.dt-table tbody tr:hover > * {
+  background: var(--bg-2);
+}
+
+.dt-table tbody tr.selected > * {
+  background: var(--bg-selected);
+}
+
+.dt-table tbody tr.selected > :first-child {
+  position: relative;
+}
+
+.dt-table tbody tr.selected > :first-child::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--accent);
+}
+
+/* Focus ring inside the scroll area (offset -2, §4.5), never hidden by the sticky header. */
+.dt-table tbody tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.dt-scroll {
+  scroll-padding-top: var(--h-row);
+}
+
+.dt-pad td {
+  padding: 0;
+  border: 0;
+}
+
+.dt-empty {
+  color: var(--fg-2);
+}
+
+/* `flex: none`: in a fill-height table the pager keeps its full (possibly wrapped) height. */
+.dt-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--h-row);
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+/* ----- tabs (§6.5) ----------------------------------------------------------------------- */
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tablist,
+.route-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-1);
+  min-width: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* In a height-constrained Tabs column the scrolling strip keeps its height (route tabs sit in
+   toolbar rows and must still shrink and scroll horizontally). */
+.tabs > .tablist {
+  flex: none;
+}
+
+.route-tabs {
+  border-bottom: 0;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-1);
+  height: var(--h-tab);
+  min-height: 0;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg-1);
+  font-size: var(--text-sm);
+}
+
+.ws-toolbar .tab {
+  height: var(--h-control);
+}
+
+/* Tab rows scroll horizontally, so the ring sits inside the tab instead of being clipped. */
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tab:hover {
+  color: var(--fg-0);
+  text-decoration: none;
+}
+
+.tab[aria-selected='true'],
+.tab[aria-current='page'] {
+  border-bottom-color: var(--accent);
+  color: var(--fg-0);
+  background: transparent;
+}
+
+.tab-count {
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+}
+
+.tabpanel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+}
+
+.tabpanel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Phone pane tabs (components/PaneTabs.tsx): the tab row stays put, the active pane fills the rest
+   of the workspace body as a flex column, so a `fill` panel or a stacked SplitPane sizes to it. */
+.pane-tabs {
+  height: 100%;
+}
+
+.pane-tabs > .tablist {
+  flex: none;
+  gap: 0;
+  background: var(--bg-0);
+}
+
+.pane-tabs > .tablist > .tab {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: var(--h-touch);
+}
+
+.pane-tabs > .tabpanel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pane-tabs > .tabpanel > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Secondary toolbar controls behind one disclosure (phones, narrow replay toolbars). */
+.ws-more > summary {
+  display: inline-flex;
+  align-items: center;
+  height: var(--h-control);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  color: var(--fg-1);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ws-more > summary::after {
+  content: '\25BE';
+  margin-left: var(--sp-1);
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+}
+
+.ws-more > summary:hover {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+
+.ws-more[open] {
+  flex: 1 1 100%;
+}
+
+.ws-more-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+/* "View" (row density, reset layout): a small menu under its button, so opening it never moves
+   the panes below the toolbar. */
+.ws-view {
+  position: relative;
+}
+
+.ws-view[open] {
+  flex: none;
+}
+
+.ws-view > .ws-more-body {
+  position: absolute;
+  top: calc(100% + var(--sp-1));
+  right: 0;
+  z-index: 60;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 200px;
+  margin: 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-float);
+}
+
+.ws-view-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+}
+
+/* ----- tooltip (§6.11) and glossary terms (§6.14) ---------------------------------------- */
+
+.tooltip-anchor {
+  display: inline;
+}
+
+.term,
+.dt-label.term {
+  text-decoration: underline dotted var(--fg-2);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-float);
+  color: var(--fg-0);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: var(--lh-sm);
+  text-transform: none;
+  white-space: normal;
+  animation: tooltip-in var(--dur-fast) linear;
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.tooltip-title {
+  font-weight: 600;
+}
+
+.tooltip-source {
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+/* ----- inspector ------------------------------------------------------------------------- */
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--bg-1);
+  outline: none;
+}
+
+.inspector-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-0);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspector-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-2);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+  overflow-wrap: anywhere;
+}
+
+.inspector-heading {
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.glossary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+}
+
+.glossary-entry > dt {
+  color: var(--fg-0);
+  font-weight: 500;
+}
+
+.glossary-entry > dd {
+  color: var(--fg-1);
+}
+
+/* ----- dialogs (§6.12, §6.13) ------------------------------------------------------------ */
+
+.dialog {
+  width: min(720px, calc(100vw - var(--sp-8)));
+  max-height: calc(100vh - var(--sp-8) * 2);
+  margin-top: 10vh;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2);
+  background: var(--bg-1);
+  box-shadow: var(--shadow-float);
+  color: var(--fg-0);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--h-panel-head);
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-2);
+}
+
+.dialog-head > h2 {
+  flex: 1 1 auto;
+  font-size: var(--text-md);
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-3);
+}
+
+.palette {
+  width: min(560px, calc(100vw - var(--sp-8)));
+  margin-top: 20vh;
+}
+
+.palette .dialog-body {
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+}
+
+.palette-input {
+  width: 100%;
+}
+
+.palette-list {
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.palette-group {
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.palette-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--h-control);
+  padding: 0 var(--sp-2);
+  cursor: pointer;
+}
+
+.palette-option {
+  border-left: 2px solid transparent;
+}
+
+.palette-option[aria-selected='true'] {
+  border-left-color: var(--accent);
+  background: var(--bg-selected);
+}
+
+.palette-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-hint {
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+}
+
+.palette-empty {
+  padding: var(--sp-2);
+}
+
+.help-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.help-section > h3 {
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.help-keys th {
+  width: 200px;
+}
+
+/* ----- status bar (§5.5) ----------------------------------------------------------------- */
+
+.statusbar {
+  position: relative;
+  grid-area: status;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.sb-seg {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  height: 100%;
+  padding: 0 var(--sp-2);
+  border: 0;
+  min-width: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.sb-seg.sb-api,
+.sb-seg.sb-build,
+.sb-seg.sb-mode {
+  background: transparent;
+  border-color: transparent;
+}
+
+.sb-seg.sb-api:hover,
+.sb-seg.sb-build:hover,
+.sb-seg.sb-mode:hover {
+  background: var(--bg-2);
+}
+
+.sb-build {
+  max-width: 200px;
+}
+
+/* Desktop: the segments that fill in when /status answers keep a fixed width, so the mode and the
+   research banner never move (layout shift). Longer text ends in an ellipsis; titles carry it all. */
+@media (min-width: 960px) {
+  .sb-seg.sb-api {
+    width: 136px;
+  }
+
+  .sb-seg.sb-worker {
+    width: 232px;
+  }
+
+  .sb-seg.sb-build {
+    width: 200px;
+  }
+}
+
+.sb-worker-text,
+.sb-build-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-build-text {
+  font-size: var(--text-2xs);
+}
+
+.sb-worker-queue {
+  color: var(--fg-2);
+}
+
+.sb-seg:focus-visible,
+.sb-toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.sb-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sb-ok {
+  color: var(--ok);
+}
+
+.sb-warn {
+  color: var(--warn);
+}
+
+.sb-error {
+  color: var(--error);
+}
+
+.sb-neutral {
+  color: var(--fg-2);
+}
+
+.sb-banner {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--fg-0);
+}
+
+.sb-banner-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-banner-short,
+.sb-toggle {
+  display: none;
+}
+
+.sb-clock {
+  border: 0;
+  color: var(--fg-2);
+  font-size: var(--text-2xs);
+}
+
+/* ----- narrow viewports (§5.1, SC 1.4.10) ------------------------------------------------ */
+
+@media (max-width: 1279px) {
+  .palette-trigger {
+    min-width: 0;
+  }
+
+  .palette-trigger > span {
+    display: none;
+  }
+
+  /* The verbatim research banner keeps its full width: build, clock and queue counts give way
+     (System status shows all three). */
+  .sb-build,
+  .sb-clock,
+  .sb-worker-queue {
+    display: none;
+  }
+}
+
+.nav-menu-button {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  /* The rail becomes the Menu button's sheet; the inspector becomes a full-screen sheet (Shell.tsx). */
+  .shell,
+  .shell-rail-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--h-topbar) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top'
+      'area'
+      'status';
+    height: 100dvh;
+  }
+
+  /* Panes are not resizable below 960 px (SplitPane stacks them), so there is no layout to reset. */
+  .ws-reset {
+    display: none;
+  }
+
+  .rail,
+  .switcher,
+  .crumbs {
+    display: none;
+  }
+
+  .nav-menu-button {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+
+  .nav-menu-button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar {
+    gap: var(--sp-2);
+    padding: 0 var(--sp-3);
+  }
+
+  .topbar .brand {
+    padding-right: 0;
+  }
+
+  /* Status bar: one 40 px line (API, worker state, SIMULATED + "Research only") and a disclosure
+     that reveals the verbatim banner, build, access mode and clock. Nothing is cut mid-word. */
+  .statusbar {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .palette-trigger > kbd,
+  .sb-worker-queue,
+  .statusbar:not(.sb-open) .sb-detail {
+    display: none;
+  }
+
+  .sb-seg {
+    flex: 0 1 auto;
+    height: var(--h-touch);
+  }
+
+  .sb-banner {
+    flex: 1 1 0;
+    gap: var(--sp-2);
+  }
+
+  .sb-banner-short {
+    display: inline;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--fg-1);
+  }
+
+  /* Collapsed: the verbatim banner stays for assistive technology and in the segment's title. */
+  .statusbar:not(.sb-open) .sb-banner-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sb-toggle {
+    display: inline-flex;
+    flex: none;
+    width: var(--h-touch);
+    height: var(--h-touch);
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg-1);
+  }
+
+  /* Expanded: the banner gets its own full-width row, the details wrap below it. */
+  .sb-open .sb-banner-short {
+    display: none;
+  }
+
+  .sb-open .sb-banner {
+    order: 10;
+    flex: 1 1 100%;
+    height: auto;
+    padding: var(--sp-2) var(--sp-3);
+    align-items: flex-start;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .sb-open .sb-banner-text {
+    white-space: normal;
+  }
+
+  .sb-open .sb-detail {
+    display: inline-flex;
+    order: 11;
+  }
+
+  .sb-open .sb-worker-queue {
+    display: inline;
+  }
+
+  .sb-open .sb-toggle {
+    margin-left: auto;
+  }
+
+  .sb-open .sb-build {
+    max-width: 100%;
+  }
+
+  /* Wide tables scroll inside their own container; a row-header first column stays in view. */
+  .dt-table tbody tr > th[scope='row']:first-child,
+  .dt-table:has(tbody th[scope='row']:first-child) thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 40vw;
+    box-shadow: 1px 0 0 var(--border);
+  }
+
+  .dt-table:has(tbody th[scope='row']:first-child) thead th:first-child {
+    z-index: 3;
+  }
+
+  :where(.dt-table tbody tr > th[scope='row']:first-child) {
+    background: var(--bg-1);
+  }
+
+  .dialog.sheet {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .nav-sheet ul {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-sheet-section .rail-section-name {
+    margin: var(--sp-3) 0 var(--sp-1);
+  }
+
+  .nav-sheet-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: var(--h-touch);
+    padding: 0 var(--sp-2);
+    border-left: 2px solid transparent;
+    color: var(--fg-1);
+    font-size: var(--text-lg);
+  }
+
+  .nav-sheet-item.active {
+    border-left-color: var(--accent);
+    background: var(--bg-2);
+    color: var(--fg-0);
+  }
+}
+
+/* Small phones: a healthy worker moves into the details so "SIMULATED · Research only" fits on the
+   one line; a worker that is not healthy stays visible. */
+@media (max-width: 479px) {
+  .statusbar:not(.sb-open) .sb-worker:is(.sb-ok, .sb-neutral) {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .brand-name {
+    display: none;
+  }
+
+  .topbar {
+    gap: 2px;
+    padding: 0 var(--sp-1) 0 var(--sp-2);
+  }
+
+  .topbar .spacer {
+    min-width: 0;
+  }
+
+  /* Icon actions are chrome-less 40 px squares; the access badge keeps its outline. */
+  .topbar .palette-trigger,
+  .topbar .btn-icon {
+    flex: none;
+    width: var(--h-touch);
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--fg-1);
+  }
+
+  .topbar .palette-trigger:hover,
+  .topbar .btn-icon:hover {
+    background: var(--bg-3);
+  }
+
+  .topbar .btn-icon[aria-pressed='true'] {
+    background: var(--bg-selected);
+    color: var(--accent);
+  }
+
+  /* One line: the badge drops its detail (kept in the title); "Sign out" lives in the command
+     palette and System status on phones. */
+  .topbar .badge-detail,
+  .topbar .access-badge .btn-link {
+    display: none;
+  }
+
+  /* The badge stays 24 px tall visually; an invisible frame makes its target 44 px. */
+  .topbar > .badge,
+  .topbar .access-badge .badge {
+    position: relative;
+    min-height: 24px;
+    margin: 0 var(--sp-1);
+    white-space: nowrap;
+    justify-content: center;
+  }
+
+  .topbar > .badge::after,
+  .topbar .access-badge .badge::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--h-touch) - 24px) / -2) -5px;
+  }
+
+  .topbar .access-badge {
+    flex-wrap: nowrap;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .nav-menu-button {
+    padding: 0 var(--sp-2);
+    border-color: transparent;
+    background: transparent;
+    font-weight: 600;
+  }
+
+  .topbar .brand {
+    display: none;
+  }
+
+  .ws-toolbar {
+    padding: var(--sp-2);
+  }
+
+  .ws-body-scroll > .col,
+  .ws-stack {
+    padding: var(--sp-3);
+  }
+
+  .panel-head {
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  /* Row density stays as set on a wider screen; the phone toolbar keeps its row for the work. */
+  .ws-density {
+    display: none;
+  }
+}
+
+/* ----- access (UI_DESIGN_SPEC §10.2) ----------------------------------------------------- */
+
+.access-badge {
+  gap: var(--sp-2);
+}
+
+button.badge {
+  cursor: pointer;
+}
+
+.btn-locked,
+button[aria-disabled='true'] {
+  color: var(--fg-1);
+  cursor: not-allowed;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.key-dialog .key-input {
+  flex: 1;
+  min-width: 0;
+  width: 36ch;
+  max-width: 100%;
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.error-box-facts {
+  margin: 0;
+  padding-left: var(--sp-4);
+  color: var(--fg-1);
+}
+
+.error-box-action {
+  color: var(--fg-1);
+}
+
+/* Touch screens wider than a phone (tablets): the brand link, command button and access badge
+   reach the 44 px target too; the badge keeps its compact look inside an invisible frame. */
+@media (pointer: coarse) and (min-width: 600px) {
+  .topbar .brand,
+  .topbar .palette-trigger {
+    min-height: var(--h-touch);
+    min-width: var(--h-touch);
+  }
+
+  .topbar .access-badge .badge,
+  .topbar > .badge {
+    position: relative;
+  }
+
+  .topbar .access-badge .badge::after,
+  .topbar > .badge::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100% + 8px, var(--h-touch));
+    height: var(--h-touch);
+    transform: translate(-50%, -50%);
+  }
+}

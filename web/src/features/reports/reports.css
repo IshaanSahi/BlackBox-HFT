@@ -1,0 +1,177 @@
+/* Research Reports (UI_DESIGN_SPEC.md §11.9): the only workspace whose main panel scrolls as a
+   document. Prose 13 px, tables 12 px, lines at most 100ch. */
+
+.reports-index {
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+}
+
+.reports-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  align-items: start;
+}
+
+@media (max-width: 1099px) {
+  .reports-run {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.reports-side {
+  gap: var(--sp-3);
+}
+
+.report-doc {
+  max-width: 100ch;
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+}
+
+.md h2,
+.md h3,
+.md h4 {
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+
+.md p,
+.md ul,
+.md ol,
+.md blockquote {
+  margin: 0 0 var(--sp-2);
+}
+
+/* Inline code (SHA-256s, paths) breaks anywhere so a long hash never makes the report pan sideways
+   on a phone; code blocks keep their own scroller. */
+.md :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+.md-code {
+  max-height: 480px;
+  overflow: auto;
+  padding: var(--sp-2);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.md-table-wrap {
+  overflow-x: auto;
+  margin-bottom: var(--sp-2);
+}
+
+.md-table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.md-table th,
+.md-table td {
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+/* ----- readable run report: summary, anchored headings, folded raw blocks ----- */
+
+.report-glance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-width: 100ch;
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  background: var(--bg-1);
+}
+
+.report-glance-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+}
+
+.report-glance .note {
+  margin: 0;
+}
+
+.report-heading {
+  margin: var(--sp-5) 0 var(--sp-2);
+  scroll-margin-top: var(--sp-4);
+}
+
+.report-doc > .report-heading:first-child {
+  margin-top: 0;
+}
+
+h1.report-heading {
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+}
+
+h2.report-heading {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+}
+
+.report-code {
+  margin: 0 0 var(--sp-3);
+}
+
+.report-code > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--h-touch);
+  color: var(--fg-1);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.report-toc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-left: var(--sp-4);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.report-toc a {
+  display: inline-block;
+  padding: var(--sp-1) 0;
+}
+
+/* Touch screens: each contents entry is a full-height row. */
+@media (pointer: coarse) {
+  .report-toc {
+    gap: 0;
+  }
+
+  .report-toc a {
+    display: flex;
+    align-items: center;
+    min-height: var(--h-touch);
+    padding: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .report-glance {
+    padding: var(--sp-3);
+  }
+
+  .report-glance .kv {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .report-glance .kv > dd {
+    margin-bottom: var(--sp-2);
+  }
+}

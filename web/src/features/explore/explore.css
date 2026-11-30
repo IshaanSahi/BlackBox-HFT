@@ -1,0 +1,1638 @@
+/* The public latency experiment (`/`), inside the console shell. Page-scoped: every selector
+   starts with .ex. Colours come from tokens.css; the two scenarios differ by marker shape and
+   line style as well as colour. Layout follows the page's own width (container queries), so it
+   is the same whether the rail or the inspector take room. Body text is at least 14 px. */
+
+.ex {
+  --ex-fast: var(--accent);
+  --ex-slow: var(--fg-1);
+  container: ex / inline-size;
+  /* Contains absolutely positioned descendants (visually hidden captions and headings); without
+     it they extend the document below the 100vh shell and a focus or scroll call can shift the
+     whole console up. */
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* The scroll position restored after a visit to forensics is an exact offset; content that
+     loads above it afterwards must not make the browser shift it (scroll anchoring). */
+  overflow-anchor: none;
+  background: var(--bg-0);
+  color: var(--fg-0);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.ex button,
+.ex .btn,
+.ex input,
+.ex label,
+.ex select,
+.ex .spinner,
+.ex .error-box,
+.ex .notice,
+.ex .badge {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ex button,
+.ex .btn {
+  min-height: 32px;
+  padding: 0 var(--sp-3);
+}
+
+.ex .btn-link {
+  min-height: 0;
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.ex input[inputmode] {
+  min-height: 32px;
+}
+
+.ex h2 {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ex h2[tabindex='-1']:focus {
+  outline: none;
+}
+
+.ex h2[tabindex='-1']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ex-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-num-left {
+  font-family: var(--font-mono);
+}
+
+.ex-muted {
+  color: var(--fg-1);
+}
+
+.ex-fast-text {
+  color: var(--ex-fast);
+}
+
+.ex-slow-text {
+  color: var(--ex-slow);
+}
+
+.ex-buy {
+  color: var(--bid);
+  font-weight: 600;
+}
+
+.ex-sell {
+  color: var(--ask);
+  font-weight: 600;
+}
+
+.ex-state {
+  padding: var(--sp-6) var(--sp-5);
+}
+
+/* ----- header ------------------------------------------------------------------------- */
+
+.ex-head {
+  padding: var(--sp-4) var(--sp-6) var(--sp-3);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-0);
+}
+
+.ex-head-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.ex-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.ex-eyebrow {
+  color: var(--fg-1);
+  font-weight: 600;
+}
+
+.ex-flag {
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-1);
+  white-space: nowrap;
+}
+
+.ex-flag-data {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.ex-head-actions summary {
+  white-space: nowrap;
+}
+
+.ex-head-actions {
+  color: var(--fg-1);
+}
+
+.ex-head-actions summary {
+  cursor: pointer;
+}
+
+.ex-head-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  padding-top: var(--sp-2);
+}
+
+.ex .ex-head-actions .btn {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-1);
+}
+
+.ex .ex-head-actions .btn:hover {
+  color: var(--fg-0);
+}
+
+/* The page's visible h1 keeps the shared h1 size (base.css, --text-xl) like every workspace. */
+.ex-question {
+  margin-top: var(--sp-2);
+  text-wrap: balance;
+}
+
+.ex-compare-hidden {
+  display: none;
+}
+
+/* The answer: the conclusion in words beside the comparison table. */
+.ex-answer {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-2) var(--sp-6);
+  margin-top: var(--sp-2);
+}
+
+.ex-conclusion {
+  min-width: 0;
+  max-width: 70ch;
+}
+
+.ex-ident {
+  color: var(--fg-1);
+}
+
+.ex-ident .ex-swatch {
+  margin-right: 2px;
+}
+
+/* "Why?" follows the one-line answer on the same line until it is opened. */
+.ex-headline {
+  display: inline;
+  margin-right: var(--sp-2);
+  color: var(--fg-0);
+}
+
+.ex-answer-detail {
+  color: var(--fg-1);
+}
+
+.ex-answer-detail:not([open]) {
+  display: inline-block;
+}
+
+.ex-answer-detail summary,
+.ex-chart-note summary {
+  cursor: pointer;
+}
+
+.ex-answer-detail summary {
+  color: var(--accent);
+}
+
+.ex-answer-detail p {
+  margin-top: var(--sp-1);
+}
+
+.ex-compare {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-compare th,
+.ex-compare td {
+  padding: 1px var(--sp-3);
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.ex-compare th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.ex-compare thead th {
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--fg-1);
+}
+
+.ex-compare tbody th {
+  color: var(--fg-1);
+}
+
+.ex-compare tbody th .ex-swatch {
+  margin-right: 4px;
+}
+
+.ex-compare td {
+  color: var(--fg-0);
+  font-size: 15px;
+}
+
+.ex-compare-delta th,
+.ex-compare-delta td {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ex-compare-delta td {
+  color: var(--fg-1);
+}
+
+.ex-unit {
+  color: var(--fg-2);
+}
+
+/* ----- controls bar ------------------------------------------------------------------- */
+
+.ex-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  padding: var(--sp-2) var(--sp-6);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-0);
+}
+
+/* ----- controls bar ------------------------------------------------------------------- */
+
+.ex-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  padding: var(--sp-3) var(--sp-6);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-0);
+}
+
+.ex-replay-tools {
+  color: var(--fg-1);
+}
+
+.ex-replay-tools summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.ex-replay-tools[open] {
+  flex-basis: 100%;
+}
+
+.ex-replay-tools[open] .ex-group {
+  display: inline-flex;
+  margin: var(--sp-2) var(--sp-3) 0 0;
+}
+
+.ex-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ex-group-label,
+.ex-seek label {
+  color: var(--fg-1);
+}
+
+.ex .ex-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-2);
+  color: var(--fg-1);
+}
+
+/* The scenario shown is unmistakable: filled, outlined, bold (not colour alone). */
+.ex .ex-seg[aria-pressed='true'] {
+  background: var(--bg-selected);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--fg-0);
+  font-weight: 600;
+}
+
+.ex .ex-first {
+  font-weight: 600;
+}
+
+.ex-seek {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.ex-seek input[type='range'] {
+  flex: 1 1 120px;
+  min-width: 100px;
+  height: 32px;
+}
+
+.ex-seek output {
+  color: var(--fg-1);
+  white-space: nowrap;
+}
+
+.ex-swatch {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.ex-swatch-fast {
+  border-radius: 50%;
+  background: var(--ex-fast);
+}
+
+.ex-swatch-slow {
+  background: var(--ex-slow);
+}
+
+/* ----- stage: replay (chart and book), lifecycle, window orders ------------------------ */
+
+.ex-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-6) 0;
+}
+
+.ex-replay {
+  min-width: 0;
+}
+
+.ex-replay[data-split] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--sp-3);
+  align-items: stretch;
+}
+
+.ex-replay-chart,
+.ex-book,
+.ex-panel {
+  min-width: 0;
+  padding: var(--sp-3) 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: transparent;
+}
+
+.ex-replay-chart,
+.ex-replay[data-split] .ex-book {
+  padding: var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--bg-1);
+}
+
+.ex-replay[data-split] .ex-book {
+  overflow: auto;
+}
+
+.ex-replay:not([data-split]) .ex-book {
+  padding: var(--sp-2) 0;
+  border-top: 0;
+}
+
+/* Narrow: the chart or the book, under a tab; the replay-time slider shares the row. */
+.ex-pane-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ex-pane-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-1);
+}
+
+.ex .ex-pane-tabs [role='tab'] {
+  min-height: var(--h-touch);
+  margin-bottom: -1px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--fg-1);
+}
+
+.ex .ex-pane-tabs [role='tab'][aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--fg-0);
+  font-weight: 600;
+}
+
+.ex-pane-bar .ex-seek {
+  flex: 1 1 280px;
+}
+
+.ex-replay-head,
+.ex-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  margin-bottom: var(--sp-2);
+}
+
+.ex-panel > h2 {
+  margin-bottom: var(--sp-2);
+}
+
+.ex-time {
+  color: var(--fg-1);
+}
+
+.ex-warn {
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border-left: 2px solid var(--warn);
+}
+
+/* The chart takes what the first screen leaves after the header, bar and legend. */
+.ex-chart-wrap {
+  position: relative;
+  height: clamp(300px, calc(100dvh - 430px), 600px);
+  border: 0;
+}
+
+.ex-chart-wrap.is-stale .ex-chart-host {
+  opacity: 0.55;
+}
+
+.ex-chart-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ex-chart-reset {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 4;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg-0);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+}
+
+.ex-chart-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 28px;
+  left: 0;
+  z-index: 3;
+  width: 0;
+  border-left: 1px solid var(--fg-0);
+  pointer-events: none;
+}
+
+.ex-chart-cursor-label {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--fg-0);
+  color: var(--bg-0);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.ex-chart-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  max-width: 320px;
+  padding: 6px var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-float);
+  color: var(--fg-0);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.ex-chart-tip[hidden] {
+  display: none;
+}
+
+.ex-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.ex-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-5);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-1);
+}
+
+/* Plain inline flow: a long entry wraps as one sentence instead of splitting into flex items. */
+.ex-legend li > .ex-key-line,
+.ex-legend li > .ex-key-mark {
+  margin-right: 2px;
+  vertical-align: middle;
+}
+
+.ex-key-line {
+  display: inline-block;
+  width: 18px;
+  border-top: 2px solid var(--fg-1);
+}
+
+.ex-key-bid {
+  border-color: var(--bid);
+}
+
+.ex-key-ask {
+  border-color: var(--ask);
+}
+
+.ex-key-cursor {
+  border-top: 2px solid var(--fg-0);
+}
+
+.ex-key-mark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+
+.ex-key-fast {
+  border-radius: 50%;
+  background: var(--ex-fast);
+}
+
+.ex-key-slow {
+  background: var(--ex-slow);
+}
+
+.ex-tagsm {
+  padding: 0 4px;
+  border: 1px solid var(--observed);
+  border-radius: var(--radius-1);
+  color: var(--observed);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.ex-tagsm-sim {
+  border-style: dashed;
+  border-color: var(--modeled);
+  color: var(--modeled);
+}
+
+.ex-chart-note {
+  margin-top: var(--sp-3);
+  color: var(--fg-1);
+}
+
+.ex-chart-note p {
+  margin-top: var(--sp-2);
+}
+
+.ex-book > h2 {
+  margin-bottom: var(--sp-1);
+}
+
+/* ----- tables --------------------------------------------------------------------------- */
+
+.ex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-table th,
+.ex-table td {
+  padding: 4px var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.ex-table thead th {
+  color: var(--fg-1);
+  font-weight: 600;
+  border-bottom-color: var(--border);
+}
+
+.ex-table .ex-num {
+  text-align: right;
+}
+
+/* Column headers are labels: only the values below them use the mono figures. */
+.ex-table thead th.ex-num {
+  font-family: inherit;
+}
+
+/* A value and its unit ("100 ms") never break across lines. */
+.ex-table td.ex-num {
+  white-space: nowrap;
+}
+
+.ex-table [data-focus] {
+  background: var(--bg-selected);
+}
+
+.ex-table-cap {
+  caption-side: bottom;
+  padding-top: var(--sp-2);
+  text-align: left;
+  color: var(--fg-1);
+}
+
+.ex-group-row th {
+  padding-top: var(--sp-3);
+  color: var(--fg-1);
+  font-weight: 600;
+}
+
+.ex-total th,
+.ex-total td {
+  font-weight: 600;
+  border-top: 1px solid var(--border-strong);
+}
+
+.ex-scroll-x {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ----- book ------------------------------------------------------------------------------ */
+
+.ex-ladder > p {
+  margin-bottom: var(--sp-2);
+}
+
+.ex-ladder-table td,
+.ex-ladder-table th {
+  padding: 2px 6px;
+}
+
+.ex-ladder-ask td:first-child {
+  color: var(--ask);
+}
+
+.ex-ladder-bid td:first-child {
+  color: var(--bid);
+}
+
+.ex-ladder-ask + .ex-ladder-bid td {
+  border-top: 1px solid var(--border-strong);
+}
+
+.ex-ladder-qty {
+  position: relative;
+  width: 34%;
+}
+
+.ex-ladder-bar {
+  position: absolute;
+  inset: 3px 0 3px auto;
+  opacity: 0.6;
+}
+
+.ex-ladder-ask .ex-ladder-bar {
+  background: var(--ask-weak);
+}
+
+.ex-ladder-bid .ex-ladder-bar {
+  background: var(--bid-weak);
+}
+
+.ex-ladder-qty-text {
+  position: relative;
+}
+
+.ex-ladder-own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ex .ex-chip {
+  min-height: 24px;
+  padding: 0 6px;
+  border-width: 1px;
+  background: var(--bg-2);
+  white-space: nowrap;
+}
+
+.ex .ex-chip-fast {
+  border-color: var(--ex-fast);
+  border-radius: 12px;
+}
+
+.ex .ex-chip-slow {
+  border-color: var(--ex-slow);
+  border-style: dashed;
+}
+
+.ex .ex-chip[aria-pressed='true'] {
+  background: var(--bg-selected);
+  font-weight: 600;
+}
+
+/* ----- lifecycle ------------------------------------------------------------------------- */
+
+.ex-empty > * + * {
+  margin-top: var(--sp-3);
+}
+
+.ex-cta {
+  white-space: normal;
+}
+
+.ex-life > * + * {
+  margin-top: var(--sp-3);
+}
+
+.ex-verdict {
+  padding: 6px var(--sp-2);
+  border-left: 2px solid var(--derived);
+  background: var(--bg-2);
+}
+
+.ex-verdict-k {
+  margin-right: var(--sp-1);
+  color: var(--fg-1);
+  font-weight: 600;
+}
+
+/* One line per scenario: decided → sent → reached the exchange → outcome. */
+.ex-flow {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.ex-flow-row {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.ex-flow-row[data-dim] {
+  opacity: 0.55;
+}
+
+.ex-flow-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ex-flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-flow-steps > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.ex-flow-steps > li + li::before {
+  content: '→';
+  margin: 0 var(--sp-2);
+  color: var(--fg-2);
+}
+
+.ex .ex-flow-step {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-1);
+  background: var(--bg-1);
+  line-height: 30px;
+  white-space: nowrap;
+}
+
+.ex button.ex-flow-step:hover {
+  border-color: var(--accent);
+}
+
+.ex-flow-label {
+  color: var(--fg-1);
+}
+
+.ex-flow-steps > li[data-differs] .ex-flow-step {
+  border-color: var(--warn);
+  border-style: dashed;
+}
+
+.ex-flow-diff {
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.ex-life-table th[scope='row'] {
+  min-width: 15ch;
+}
+
+.ex-life-differs th,
+.ex-life-differs td {
+  background: var(--bg-selected);
+}
+
+.ex-clock {
+  display: block;
+  color: var(--fg-1);
+}
+
+.ex .ex-timebtn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 0;
+  padding: 0 4px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ex .ex-timebtn:hover {
+  border-color: var(--accent);
+}
+
+.ex-after {
+  display: block;
+  color: var(--fg-1);
+}
+
+.ex-life-why {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-life-why li + li {
+  margin-top: var(--sp-2);
+}
+
+.ex-tag-name {
+  display: inline-block;
+  min-width: 48px;
+  font-weight: 600;
+}
+
+.ex-timing {
+  min-height: 100px;
+}
+
+.ex-lane-label {
+  fill: var(--fg-1);
+  font-size: 14px;
+}
+
+.ex-seg-travel { stroke-width: 2; stroke-dasharray: 3 3; }
+.ex-seg-rest { stroke-width: 4; }
+.ex-seg-back { stroke-width: 1.5; stroke-dasharray: 1 3; }
+.ex-lane-fast line { stroke: var(--ex-fast); }
+.ex-lane-slow line { stroke: var(--ex-slow); }
+.ex-lane[data-dim] { opacity: 0.35; }
+.ex-mark { cursor: pointer; stroke: var(--bg-1); stroke-width: 1.5; }
+.ex-lane-fast .ex-mark { fill: var(--ex-fast); }
+.ex-lane-slow .ex-mark { fill: var(--ex-slow); }
+.ex-lane .ex-mark-arrived { fill: var(--bg-1); stroke-width: 2; }
+.ex-lane-fast .ex-mark-arrived { stroke: var(--ex-fast); }
+.ex-lane-slow .ex-mark-arrived { stroke: var(--ex-slow); }
+
+.ex-mk {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--fg-1);
+}
+
+.ex-mk-decided { transform: rotate(45deg); }
+.ex-mk-arrived { background: none; border: 2px solid var(--fg-1); border-radius: 50%; }
+.ex-mk-learned { width: 7px; height: 7px; border-radius: 50%; }
+
+.ex-legseg {
+  display: inline-block;
+  width: 18px;
+  border-top: 2px dashed var(--fg-1);
+}
+
+.ex-legseg-rest {
+  border-top: 4px solid var(--fg-1);
+}
+
+/* ----- window orders ------------------------------------------------------------------------ */
+
+.ex-orders {
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+}
+
+.ex-orders thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-1);
+}
+
+.ex-orders tr.is-selected td {
+  background: var(--bg-selected);
+}
+
+.ex-orders td:nth-child(-n + 3) {
+  white-space: nowrap;
+}
+
+.ex-orders td .ex-num {
+  white-space: nowrap;
+}
+
+.ex-orders td:nth-child(n + 4):last-child {
+  min-width: 20ch;
+}
+
+/* The marker tag sits under the order id, so the table fits beside the lifecycle panel. */
+.ex-orders td:first-child .ex-tag {
+  display: block;
+  width: max-content;
+  margin: 2px 0 0 4px;
+}
+
+.ex .ex-linkbtn {
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+.ex .ex-linkbtn:hover {
+  text-decoration: underline;
+}
+
+/* Phones and touch screens: order buttons, the time slider and the forensics links are 44 px
+   touch targets. */
+@media (max-width: 599px), (pointer: coarse) {
+  .ex .ex-linkbtn {
+    min-width: var(--h-touch);
+    min-height: var(--h-touch);
+  }
+
+  .ex .btn,
+  .ex button:not(.ex-linkbtn),
+  .ex input[inputmode],
+  .ex .ex-flow-step {
+    min-height: var(--h-touch);
+  }
+
+  .ex-seek input[type='range'] {
+    height: var(--h-touch);
+  }
+
+  .ex-life-why a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--h-touch);
+  }
+}
+
+.ex-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--derived);
+  border-radius: var(--radius-1);
+  color: var(--derived);
+  white-space: nowrap;
+}
+
+/* ----- guide ------------------------------------------------------------------------------- */
+
+.ex-guide {
+  margin: var(--sp-6) var(--sp-6) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+.ex-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+.ex .ex-step {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-2);
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  white-space: normal;
+}
+
+.ex .ex-step[aria-current='step'] {
+  border-bottom-color: var(--accent);
+  background: none;
+}
+
+.ex-step-n {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+}
+
+.ex-step[aria-current='step'] .ex-step-n {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ex-step-title {
+  display: block;
+  font-weight: 600;
+}
+
+
+.ex-kbd-hint {
+  display: none;
+  margin-top: var(--sp-2);
+  color: var(--fg-1);
+}
+
+/* Keyboard hints only where a keyboard is likely (not on touch screens). */
+@media (hover: hover) and (pointer: fine) {
+  .ex-kbd-hint {
+    display: block;
+  }
+}
+
+.ex-kbd-hint kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.ex-guide-body > * + *,
+.ex-guide-body [role='tabpanel'] > * + * {
+  margin-top: var(--sp-3);
+}
+
+.ex-guide-title {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.ex-guide-title .ex-muted {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.ex-lead {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.ex-note {
+  color: var(--fg-1);
+}
+
+.ex-h3 {
+  margin-top: var(--sp-4);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ex-guide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+
+.ex-more {
+  margin-top: var(--sp-2);
+}
+
+.ex-results-narrow {
+  display: none;
+}
+
+.ex-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--sp-3);
+}
+
+.ex-pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 0;
+  border-left: 1px solid var(--border-subtle);
+  background: transparent;
+}
+
+.ex-pair[data-selected] {
+  border-color: var(--accent);
+}
+
+.ex-pair .ex-h3 {
+  margin-top: 0;
+}
+
+.ex-pair .ex-cta {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.ex-pair-class {
+  color: var(--modeled);
+}
+
+.ex-dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.ex-dl dt {
+  color: var(--fg-1);
+}
+
+.ex-dl-wide dt {
+  font-weight: 600;
+}
+
+.ex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.ex-tabs {
+  display: flex;
+  gap: var(--sp-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.ex .ex-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+}
+
+.ex .ex-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.ex-list {
+  margin: 0;
+  padding-left: var(--sp-5);
+}
+
+.ex-list li {
+  margin-top: var(--sp-2);
+}
+
+.ex-details {
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ex-details summary {
+  min-height: 28px;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.ex-details[open] summary {
+  margin-bottom: var(--sp-2);
+}
+
+.ex-code {
+  margin: var(--sp-1) 0;
+  padding: var(--sp-2);
+  overflow-x: auto;
+  background: var(--bg-0);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.ex-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 2px solid var(--error);
+  background: var(--bg-2);
+}
+
+.ex-error-what {
+  color: var(--fg-1);
+}
+
+.ex-error .ex-details {
+  align-self: stretch;
+  margin-top: 0;
+}
+
+/* ----- equity and SVG charts ----------------------------------------------------------- */
+
+.ex-equity {
+  min-height: 120px;
+}
+
+.ex-equity-wait {
+  padding: var(--sp-4) 0;
+}
+
+.ex-equity-stage {
+  position: relative;
+  height: 240px;
+  margin: var(--sp-2) 0;
+}
+
+.ex-equity-stage > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.ex-svg {
+  display: block;
+}
+
+.ex-clickable {
+  cursor: crosshair;
+}
+
+.ex-axis {
+  fill: var(--fg-1);
+  font-size: 14px;
+  font-family: var(--font-mono);
+}
+
+.ex-grid {
+  stroke: var(--border-subtle);
+}
+
+.ex-zero {
+  stroke: var(--border-strong);
+  stroke-dasharray: 2 3;
+}
+
+.ex-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin-top: var(--sp-1);
+  color: var(--fg-1);
+}
+
+.ex-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ex-key[data-dim] {
+  opacity: 0.5;
+}
+
+.ex-key-series-fast .ex-key-line { border-color: var(--ex-fast); }
+.ex-key-series-slow .ex-key-line { border-color: var(--ex-slow); border-top-style: dashed; }
+.ex-key-div .ex-key-line { border-color: var(--derived); border-top-style: dotted; }
+.ex-key-now .ex-key-line { border-color: var(--fg-0); }
+
+.ex-series .ex-line { fill: none; stroke-width: 1.6; }
+.ex-series .ex-band { stroke: none; opacity: 0.18; }
+.ex-series-fast .ex-line { stroke: var(--ex-fast); }
+.ex-series-fast .ex-band { fill: var(--ex-fast); }
+.ex-series-slow .ex-line { stroke: var(--ex-slow); stroke-dasharray: 6 3; }
+.ex-series-slow .ex-band { fill: var(--ex-slow); }
+.ex-series[data-dim] { opacity: 0.35; }
+.ex-div-line { stroke: var(--derived); stroke-dasharray: 2 3; stroke-width: 1.5; }
+.ex-now-line { stroke: var(--fg-0); stroke-width: 1; }
+
+.ex-foot {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5) var(--sp-8);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--fg-1);
+}
+
+/* ----- wide: sticky controls ---------------------------------------------------------------- */
+
+@container ex (min-width: 1000px) {
+  .ex-bar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+}
+
+/* ----- narrow ------------------------------------------------------------------------------ */
+
+@container ex (max-width: 999px) {
+  .ex-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ex-results-wide {
+    display: none;
+  }
+
+  .ex-results-narrow {
+    display: table;
+  }
+
+  .ex-chart-wrap {
+    height: clamp(260px, calc(100dvh - 500px), 420px);
+  }
+
+  .ex-answer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ex-replay:not([data-split]) .ex-replay-chart {
+    padding-top: var(--sp-1);
+  }
+
+  /* The top bar names the workspace; the tab row carries the replay time. */
+  .ex-eyebrow {
+    display: none;
+  }
+
+  .ex-replay:not([data-split]) .ex-replay-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container ex (max-width: 640px) {
+  .ex-head,
+  .ex-bar {
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+  }
+
+  /* The question, controls and chart fit the first phone screen; the two links need no button
+     chrome here. */
+  .ex-flags {
+    gap: var(--sp-1);
+  }
+
+  .ex-head-actions {
+    gap: var(--sp-1) var(--sp-4);
+  }
+
+  .ex .ex-head-actions .btn {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+  }
+
+  .ex-seek {
+    flex-wrap: nowrap;
+  }
+
+  .ex-seek label {
+    white-space: nowrap;
+  }
+
+  .ex-stage {
+    padding: var(--sp-2) 0 0;
+  }
+
+  .ex-pane-bar {
+    margin: 0 var(--sp-3) var(--sp-2);
+  }
+
+  .ex-guide {
+    margin: var(--sp-2) 0 0;
+  }
+
+  .ex-replay-chart,
+  .ex-book,
+  .ex-replay:not([data-split]) .ex-book,
+  .ex-panel {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+  }
+
+  .ex-compare {
+    width: 100%;
+  }
+
+  .ex-compare th,
+  .ex-compare td {
+    padding-left: var(--sp-1);
+    padding-right: 0;
+    white-space: normal;
+  }
+
+  .ex-compare td,
+  .ex-compare th:first-child {
+    white-space: nowrap;
+  }
+
+  /* The optional fourth measure stays in the full table (step 1) on phones; a footer says so. */
+  .ex-compare [data-key='round_trip_ns'] {
+    display: none;
+  }
+
+  .ex-compare-hidden {
+    display: table-footer-group;
+  }
+
+  .ex-compare .ex-compare-hidden td {
+    padding: var(--sp-1) 0 0;
+    color: var(--fg-2);
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .ex-answer-detail:not([open]) {
+    display: block;
+  }
+
+  .ex summary {
+    padding-block: 10px;
+  }
+
+  .ex-flow-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+  }
+
+  .ex .ex-flow-step {
+    white-space: normal;
+  }
+
+  .ex-flow-steps > li + li::before {
+    margin: 0 var(--sp-1);
+  }
+
+  /* Touch targets. */
+  .ex button,
+  .ex .btn,
+  .ex .ex-flow-step {
+    min-height: var(--h-touch);
+  }
+
+  .ex-bar {
+    gap: var(--sp-2) var(--sp-3);
+  }
+
+  .ex-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* "Reset view" sat on the plot; on narrow layouts it goes under the chart. */
+  .ex-chart-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 340px;
+  }
+
+  .ex-chart-wrap .ex-chart-host {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+  }
+
+  .ex-chart-reset {
+    position: static;
+    align-self: flex-end;
+    margin-top: var(--sp-1);
+  }
+
+  .ex-dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ex-dl dd {
+    margin-bottom: var(--sp-2);
+  }
+}

@@ -1,0 +1,241 @@
+/* Experiment Comparison -> Set (UI_DESIGN_SPEC.md §11.8). */
+
+.set-add {
+  flex-wrap: nowrap;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.set-select {
+  width: 360px;
+  min-width: 0;
+  max-width: 40vw;
+}
+
+.set-status {
+  flex: none;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.set-actions {
+  flex-wrap: nowrap;
+  gap: var(--sp-2);
+}
+
+.set-failed {
+  color: var(--error);
+  font-family: var(--font-mono);
+}
+
+.set-list {
+  margin: 0;
+  padding-left: var(--sp-4);
+}
+
+/* One scrolling page of panels at every width; alignment and interpretation (both prose) sit
+   side by side once two columns fit. */
+.set-page {
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+}
+
+.set-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+@media (min-width: 1280px) {
+  .set-duo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .set-page {
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+  }
+}
+
+.set-pair {
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.set-pair:last-child {
+  border-bottom: 0;
+}
+
+.set-pair-title {
+  margin: 0;
+  gap: var(--sp-2);
+  color: var(--fg-0);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--lh-sm);
+}
+
+.set-metrics th[colspan] .unit {
+  display: block;
+  margin-left: 0;
+}
+
+/* Alignment classes: the bar is decorative; every count is printed in the list below it. */
+.set-seg-identical {
+  --seg: var(--border-strong);
+}
+
+.set-seg-same_fills_different_history {
+  --seg: var(--unobservable);
+}
+
+.set-seg-same_fills_different_fees {
+  --seg: var(--derived);
+}
+
+.set-seg-same_outcome_different_timing {
+  --seg: var(--observed);
+}
+
+.set-seg-same_decision_different_outcome {
+  --seg: var(--modeled);
+}
+
+.set-seg-different_decision {
+  --seg: var(--warn);
+}
+
+.set-seg-only_a {
+  --seg: var(--fg-1);
+}
+
+.set-seg-only_b {
+  --seg: var(--accent);
+}
+
+.set-bar {
+  display: flex;
+  gap: 1px;
+  height: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-0);
+}
+
+.set-seg {
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 4px;
+  background: var(--seg);
+}
+
+.set-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--seg);
+}
+
+.set-classes {
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-divergence {
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border-left: 2px solid var(--modeled);
+  background: var(--bg-0);
+  font-size: var(--text-sm);
+}
+
+.set-divergence p {
+  margin: 0;
+}
+
+.set-side {
+  gap: var(--sp-1) var(--sp-2);
+}
+
+.set-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-notes > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+/* Gross to net waterfall: bars are a magnitude cue; every step value is printed with its sign. */
+.set-waterfall {
+  gap: var(--sp-1);
+}
+
+.set-wf-row {
+  display: grid;
+  grid-template-columns: minmax(148px, 220px) minmax(0, 1fr) minmax(88px, 120px);
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.set-wf-head .unit {
+  margin-left: 0;
+  text-align: right;
+}
+
+.set-wf-label {
+  color: var(--fg-1);
+}
+
+.set-wf-track {
+  position: relative;
+  height: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-0);
+}
+
+.set-wf-zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--fg-2);
+}
+
+.set-wf-bar {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+}
+
+.set-wf-up {
+  background: var(--up);
+}
+
+.set-wf-down {
+  background: var(--down);
+}
+
+.set-wf-total {
+  background: var(--fg-1);
+}
+
+.set-wf-refbar {
+  border: 1px dashed var(--fg-2);
+}
